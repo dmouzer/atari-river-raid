@@ -33,6 +33,9 @@
     },
     SEED: 0x9e3779b9
   };
+  Object.freeze(config.SCORES);
+  Object.freeze(config.COLORS);
+  Object.freeze(config);
   root.RR = root.RR || {};
   root.RR.config = config;
   if (typeof module !== 'undefined' && module.exports) module.exports = config;
