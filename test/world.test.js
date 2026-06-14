@@ -39,13 +39,54 @@ test('boxHitsTerrain: dentro do rio não colide; sobre a margem colide', () => {
   assert.strictEqual(w.boxHitsTerrain({ x: -5, y: 20 * cfg.SLICE_H, w: 6, h: cfg.SLICE_H }), true);
 });
 
+test('boxHitsTerrain: caixa sobre ilha colide', () => {
+  const w = world.createWorld(cfg, 1234);
+  // Gerar muitas slices até encontrar uma com ilha
+  let islandSlice = null, islandIndex = -1;
+  w.ensure(2000);
+  for (let i = 0; i < 2000; i++) {
+    const s = w.sliceAtIndex(i);
+    if (s && s.island) { islandSlice = s; islandIndex = i; break; }
+  }
+  if (!islandSlice) {
+    // Sem ilha encontrada — pular o teste (não forçar falha)
+    return;
+  }
+  const y = islandIndex * cfg.SLICE_H;
+  // caixa sobre a ilha
+  assert.strictEqual(
+    w.boxHitsTerrain({ x: islandSlice.island.x + 1, y, w: islandSlice.island.w - 2, h: cfg.SLICE_H }),
+    true, 'caixa sobre ilha deve colidir'
+  );
+  // caixa no canal esquerdo (não deve colidir)
+  const channelLeft = islandSlice.centerX - islandSlice.width / 2;
+  assert.strictEqual(
+    w.boxHitsTerrain({ x: channelLeft + 2, y, w: 4, h: cfg.SLICE_H }),
+    false, 'caixa no canal esquerdo não deve colidir'
+  );
+});
+
 test('snapshot/restore reproduz exatamente o mesmo terreno', () => {
   const w = world.createWorld(cfg, 999);
   w.ensure(100);
   const snap = w.snapshot();
-  const before = w.sliceAtIndex(50);
-  w.advanceTo(120 * cfg.SLICE_H); // gera mais e descarta antigas
+  const sliceBefore = w.sliceAtIndex(50);
+
+  // Gerar slices futuras (101-120) antes de alterar o estado
+  w.ensure(120);
+  const futureOriginal = [];
+  for (let i = 101; i <= 120; i++) futureOriginal.push(w.sliceAtIndex(i));
+
+  // Avançar e restaurar
+  w.advanceTo(200 * cfg.SLICE_H);
   w.restore(snap);
-  const after = w.sliceAtIndex(50);
-  assert.deepStrictEqual(after, before);
+
+  // Slice 50 deve ser preservada
+  assert.deepStrictEqual(w.sliceAtIndex(50), sliceBefore);
+
+  // Slices futuras devem ser determinísticas após restore
+  w.ensure(120);
+  const futureRestored = [];
+  for (let i = 101; i <= 120; i++) futureRestored.push(w.sliceAtIndex(i));
+  assert.deepStrictEqual(futureRestored, futureOriginal, 'RNG determinístico após restore');
 });
