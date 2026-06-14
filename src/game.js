@@ -9,14 +9,16 @@
     ctx.imageSmoothingEnabled = false;
     let acc = 0, last = performance.now();
 
-    function update(dt) { /* lógica entra aqui nas próximas tasks */ }
+    const world = RR.world.createWorld(RR.config, RR.config.SEED);
+    let cameraY = 0;
+
+    function update(dt) {
+      cameraY += 80 * dt;
+      world.advanceTo(cameraY + RR.config.PLAYFIELD_H);
+      world.dropBelow(Math.floor(cameraY / RR.config.SLICE_H) - 1);
+    }
     function render() {
-      ctx.fillStyle = '#000';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#fff';
-      ctx.font = '10px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText('RIVER RAID', canvas.width / 2, 120);
+      RR.world.drawWorld(ctx, world, cameraY, RR.config);
     }
     function frame(now) {
       let delta = (now - last) / 1000; last = now;
