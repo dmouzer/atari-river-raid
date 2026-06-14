@@ -4,6 +4,6 @@
   "description": "River Raid clone em Vanilla JS + Canvas",
   "private": true,
   "scripts": {
-    "test": "node --test test/"
+    "test": "node --test test/rules.test.js"
   }
 }
