@@ -35,7 +35,50 @@
     ctx.fillRect(Math.round(e.x - r), Math.round(e.y - r), Math.round(r * 2), Math.round(r * 2));
   }
 
+  // INIMIGOS — tipo: 'ship' | 'heli' | 'jet' | 'fuel' | 'bridge'
+  function createEnemy(type, x, worldY, dir, speed) {
+    const sizes = { ship: [16, 8], heli: [14, 10], jet: [16, 8], fuel: [12, 10] };
+    const [w, h] = sizes[type];
+    return { type, x, worldY, w, h, dir, speed, frame: 0, anim: 0, dead: false, scored: false };
+  }
+  function updateEnemy(e, dt, cfg) {
+    // navio/heli/jato deslizam na horizontal e quicam nas margens são tratados no game (precisa do rio);
+    // aqui só movemos em X livre e animamos. Limites de rio aplicados pelo game.
+    e.x += e.dir * e.speed * dt;
+    if (e.x < 0) { e.x = 0; e.dir = 1; }
+    if (e.x + e.w > cfg.W) { e.x = cfg.W - e.w; e.dir = -1; }
+    e.anim += dt; if (e.anim > 0.12) { e.anim = 0; e.frame ^= 1; }
+  }
+  function enemyScreenBox(e, cameraY, cfg) {
+    const sy = RR.rules.worldToScreenY(e.worldY, cameraY, cfg.PLAYFIELD_H) - e.h;
+    return { x: e.x, y: sy, w: e.w, h: e.h };
+  }
+  function drawEnemy(ctx, e, cameraY, cfg) {
+    const b = enemyScreenBox(e, cameraY, cfg);
+    if (e.type === 'heli') S.draw(ctx, S.heli(e.frame), b.x, b.y);
+    else if (e.type === 'ship') S.draw(ctx, S.ship, b.x, b.y);
+    else if (e.type === 'jet') S.draw(ctx, S.jet, b.x, b.y);
+    else if (e.type === 'fuel') S.draw(ctx, S.fuel, b.x, b.y);
+  }
+
+  // PONTE — atravessa todo o rio em um worldY; precisa ser destruída
+  function createBridge(worldY) { return { type: 'bridge', worldY, h: 12, dead: false, scored: false, crossed: false }; }
+  function bridgeScreenBox(br, cameraY, cfg) {
+    const sy = RR.rules.worldToScreenY(br.worldY, cameraY, cfg.PLAYFIELD_H) - br.h;
+    return { x: 0, y: sy, w: cfg.W, h: br.h };
+  }
+  function drawBridge(ctx, br, cameraY, cfg) {
+    const b = bridgeScreenBox(br, cameraY, cfg), C = cfg.COLORS;
+    ctx.fillStyle = C.bridge; ctx.fillRect(0, Math.round(b.y), cfg.W, br.h);
+    ctx.fillStyle = C.bridgeDark;
+    for (let x = 0; x < cfg.W; x += 8) ctx.fillRect(x, Math.round(b.y), 2, br.h);
+    ctx.fillRect(0, Math.round(b.y), cfg.W, 2);
+    ctx.fillRect(0, Math.round(b.y) + br.h - 2, cfg.W, 2);
+  }
+
   RR.entities = { createPlayer, updatePlayer, playerHitbox, drawPlayer,
     createBullet, updateBullet, drawBullet,
-    createExplosion, updateExplosion, drawExplosion };
+    createExplosion, updateExplosion, drawExplosion,
+    createEnemy, updateEnemy, enemyScreenBox, drawEnemy,
+    createBridge, bridgeScreenBox, drawBridge };
 })();
