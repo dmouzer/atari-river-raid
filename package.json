@@ -1,0 +1,9 @@
+{
+  "name": "atari-river-raid",
+  "version": "1.0.0",
+  "description": "River Raid clone em Vanilla JS + Canvas",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/"
+  }
+}
