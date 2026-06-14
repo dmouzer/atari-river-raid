@@ -86,7 +86,7 @@
     if (G.spawnTimer <= 0) { spawnOne(dp); G.spawnTimer = dp.spawnInterval; }
     for (const e of G.enemies) E.updateEnemy(e, dt, cfg);
 
-    collisions();
+    collisions(dt);
     cleanup();
   }
 
@@ -107,7 +107,7 @@
     G.enemies.push(e);
   }
 
-  function collisions() {
+  function collisions(dt) {
     const phb = E.playerHitbox(G.player, cfg);
     // balas x inimigos / pontes
     for (const b of G.bullets) {
@@ -135,18 +135,20 @@
     }
     if (G.invuln > 0) return;
     // player x posto (reabastece) / inimigos / ponte não destruída
+    let pendingKill = false;
     for (const e of G.enemies) {
       if (e.dead) continue;
       const eb = E.enemyScreenBox(e, G.cameraY, cfg);
       if (!rules.aabb(phb, eb)) continue;
-      if (e.type === 'fuel') { G.fuel = rules.refuel(G.fuel, STEP, cfg.FUEL_REFILL, cfg.FUEL_MAX); }
-      else return killPlayer();
+      if (e.type === 'fuel') { G.fuel = rules.refuel(G.fuel, dt, cfg.FUEL_REFILL, cfg.FUEL_MAX); }
+      else pendingKill = true;
     }
     for (const br of G.bridges) {
       if (br.dead) continue;
-      if (rules.aabb(phb, E.bridgeScreenBox(br, G.cameraY, cfg))) return killPlayer();
+      if (rules.aabb(phb, E.bridgeScreenBox(br, G.cameraY, cfg))) pendingKill = true;
     }
-    if (G.fuel <= 0) return killPlayer();
+    if (G.fuel <= 0) pendingKill = true;
+    if (pendingKill) killPlayer();
   }
 
   function killPlayer() {
