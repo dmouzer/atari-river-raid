@@ -239,12 +239,42 @@
     requestAnimationFrame(frame);
   }
 
-  // stubs até a Task 10
-  function drawStart(ctx) {}
-  function drawGameOver(ctx) {}
-  function drawCenter(ctx, t) {}
-  function loadHighscore() { return 0; }
-  function saveHighscore() {}
+  function loadHighscore() {
+    try { return parseInt(localStorage.getItem('RR.highscore') || '0', 10) || 0; }
+    catch (e) { return 0; }
+  }
+  function saveHighscore() {
+    if (G.score > G.highscore) {
+      G.highscore = G.score;
+      try { localStorage.setItem('RR.highscore', String(G.highscore)); } catch (e) {}
+    }
+  }
+  function drawCenter(ctx, t) {
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, 0, cfg.W, cfg.PLAYFIELD_H);
+    ctx.fillStyle = cfg.COLORS.text; ctx.textAlign = 'center'; ctx.font = '14px monospace';
+    ctx.fillText(t, cfg.W / 2, cfg.PLAYFIELD_H / 2);
+  }
+  function drawStart(ctx) {
+    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, cfg.W, cfg.PLAYFIELD_H);
+    ctx.fillStyle = cfg.COLORS.text; ctx.textAlign = 'center';
+    ctx.font = '18px monospace'; ctx.fillText('RIVER RAID', cfg.W / 2, 70);
+    ctx.font = '8px monospace';
+    ctx.fillText('Setas: mover   Up/Down: velocidade', cfg.W / 2, 110);
+    ctx.fillText('Espaco: atirar   P: pausa   M: som', cfg.W / 2, 124);
+    ctx.fillText('RECORDE: ' + G.highscore, cfg.W / 2, 150);
+    if (Math.floor(performance.now() / 500) % 2)
+      ctx.fillText('ESPACO / TOQUE p/ jogar', cfg.W / 2, 180);
+  }
+  function drawGameOver(ctx) {
+    ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(0, 0, cfg.W, cfg.PLAYFIELD_H);
+    ctx.fillStyle = cfg.COLORS.text; ctx.textAlign = 'center';
+    ctx.font = '16px monospace'; ctx.fillText('GAME OVER', cfg.W / 2, 80);
+    ctx.font = '9px monospace';
+    ctx.fillText('SCORE: ' + G.score, cfg.W / 2, 110);
+    ctx.fillText('RECORDE: ' + G.highscore, cfg.W / 2, 126);
+    if (Math.floor(performance.now() / 500) % 2)
+      ctx.fillText('ESPACO / TOQUE p/ recomecar', cfg.W / 2, 160);
+  }
 
   RR.Game = G;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
