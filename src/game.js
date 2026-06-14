@@ -56,6 +56,10 @@
 
     // combustível
     G.fuel = rules.drainFuel(G.fuel, dt, cfg.FUEL_DRAIN);
+    if (rules.isLowFuel(G.fuel, cfg.FUEL_MAX, cfg.FUEL_LOW) && G.fuel > 0) {
+      G._lowBeep = (G._lowBeep || 0) - dt;
+      if (G._lowBeep <= 0) { RR.audio.lowFuel(); G._lowBeep = 0.6; }
+    }
     if (G.invuln > 0) G.invuln -= dt;
 
     // player + colisão com terreno
@@ -241,9 +245,6 @@
   function drawCenter(ctx, t) {}
   function loadHighscore() { return 0; }
   function saveHighscore() {}
-
-  // stub temporário de áudio até a Task 9 (SERÁ REMOVIDO na Task 9)
-  if (!RR.audio) RR.audio = { shoot(){}, explosion(){}, setEngine(){}, resume(){}, toggleMute(){} };
 
   RR.Game = G;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
